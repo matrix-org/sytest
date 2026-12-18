@@ -69,6 +69,15 @@ sub create_ssl_cert
    } else {
       print $fh "subjectAltName=DNS:$server_name\n";
    }
+   # OpenSSL 3+ enforces strict certificate chain verification. The leaf
+   # certificate therefore needs the extensions required to build and verify
+   # a chain to the CA: a Subject Key Identifier, an Authority Key Identifier
+   # linking back to the CA, a Basic Constraints of CA:FALSE, and a Key Usage
+   # suitable for a TLS server certificate.
+      print $fh "subjectKeyIdentifier=hash\n";
+      print $fh "authorityKeyIdentifier=keyid:always\n";
+      print $fh "basicConstraints=CA:FALSE\n";
+      print $fh "keyUsage=digitalSignature,keyEncipherment\n";
    close $fh;
 
    # sign it with the CA
