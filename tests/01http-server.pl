@@ -42,6 +42,12 @@ sub start_test_server_ssl {
       host          => $BIND_HOST,
       service       => 0,
       extensions    => [qw( SSL )],
+
+      # Ignore aborted TLS handshakes from clients, otherwise the
+      # failed SSL upgrade future is adopted by the listener and
+      # tears the event loop down.
+      on_ssl_error  => sub { },
+
       SSL_key_file  => $ssl_key,
       SSL_cert_file => $ssl_cert,
    );
