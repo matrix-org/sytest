@@ -23,6 +23,11 @@ sub id_server_fixture
             # Synapse currently only talks IPv4
             family        => "inet",
 
+            # Ignore aborted TLS handshakes from clients, otherwise the
+            # failed SSL upgrade future is adopted by the listener and
+            # tears the event loop down.
+            on_ssl_error  => sub { },
+
             SSL_cert_file => "$DIR/../keys/tls-selfsigned.crt",
             SSL_key_file  => "$DIR/../keys/tls-selfsigned.key",
          )->then_done( $id_server );
